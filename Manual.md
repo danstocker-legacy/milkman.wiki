@@ -24,6 +24,28 @@ The `Route` as a class, has the `Evented` trait, allowing subscription and trigg
 
 The application is supposed to subclass `Route` to represent domain-specific routes, and delegate a suitable surrogate to it (eg. all `Route`’s that begin with ‘domain/’ should be instances of `DomainRoute`). The primary reason for this is to provide validation, but it’s also important for specific route paths to have their own APIs.
 
+For instance, a domain-specific route for `videos/:video` would look like:
+
+    namespace.VideosRoute = milkman.Route.extend()
+        .addMethods({
+            init: function (routePath) {
+                this.domain = routePath.asArray[0];
+                this.videoId = routePath.asArray[1];
+            }
+        });
+
+With a surrogate, so that each route with a domain "videos" will be of the correct type:
+
+    milkman.Route.addSurrogate(namespace, 'VideosRoute', function (routePath) {
+        return routePath.asArray[0] === 'videos';
+    });
+
+Finally, to check whether a route is actually a `videos` route:
+
+    // true for routeString = 'videos/1'
+    // false for routeString = 'user/3'
+    routeString.toRoute().isA(namespace.VideosRoute);
+
 Route validation is used to determine how routes will be processed: will the application re-route to somewhere else, or update its state accordingly.
 
 ### Routing events
